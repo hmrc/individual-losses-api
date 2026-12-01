@@ -31,7 +31,7 @@ security:
       - write:self-assessment
 
 requestBody:
-    required: true
+  required: true
   content:
     application/json:
       schema:
