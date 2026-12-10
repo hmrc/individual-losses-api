@@ -20,7 +20,6 @@ import api.controllers.validators.resolvers.ResolverSupport
 import api.models.errors.{MtdError, TypeOfLossFormatError}
 import cats.data.Validated
 import cats.data.Validated.{Invalid, Valid}
-
 import v6.lossClaims.common.models.TypeOfLoss
 
 object ResolveLossClaimTypeOfLoss extends ResolverSupport {

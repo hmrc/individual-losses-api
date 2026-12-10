@@ -18,14 +18,7 @@ package v6.lossClaims.amendType.def1
 
 import api.controllers.validators.Validator
 import api.controllers.validators.resolvers.{ResolveDetailedTaxYear, ResolveJsonObject, ResolveNino, ResolveStringPattern}
-import api.models.errors.{
-  MtdError,
-  RuleTaxYearForVersionNotSupportedError,
-  RuleTaxYearNotSupportedError,
-  ClaimIdFormatError,
-  TaxYearClaimedForFormatError,
-  TypeOfClaimFormatError
-}
+import api.models.errors.*
 import cats.data.Validated
 import cats.implicits.*
 import play.api.libs.json.JsValue

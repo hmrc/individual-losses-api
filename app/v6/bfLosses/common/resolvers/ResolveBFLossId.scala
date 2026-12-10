@@ -17,7 +17,7 @@
 package v6.bfLosses.common.resolvers
 
 import api.controllers.validators.resolvers.ResolverSupport
-import api.models.errors.{MtdError, LossIdFormatError}
+import api.models.errors.{LossIdFormatError, MtdError}
 import cats.data.Validated
 import cats.data.Validated.{Invalid, Valid}
 import v6.bfLosses.common.domain.LossId

@@ -16,8 +16,8 @@
 
 package v6.bfLosses.common.resolvers
 
-import api.utils.UnitSpec
 import api.models.errors.LossIdFormatError
+import api.utils.UnitSpec
 import cats.data.Validated.{Invalid, Valid}
 import v6.bfLosses.common.domain.LossId
 

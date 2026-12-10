@@ -26,12 +26,12 @@ import api.models.errors.{
   RuleCarryBackClaimError,
   RuleCarryForwardAndTerminalLossNotAllowedError,
   RuleMissingPreferenceOrderError,
+  RuleOutsideAmendmentWindow,
   RuleTaxYearNotEndedError,
   TaxYearFormatError
 }
 import api.services.{BaseService, ServiceOutcome}
 import cats.implicits.catsSyntaxEither
-import api.models.errors.RuleOutsideAmendmentWindow
 import v7.lossesAndClaims.createAmend.request.CreateAmendLossesAndClaimsRequestData
 
 import javax.inject.{Inject, Singleton}
