@@ -17,7 +17,7 @@
 package v6.lossClaims.common.resolvers
 
 import api.controllers.validators.resolvers.ResolverSupport
-import api.models.errors.{MtdError, ClaimIdFormatError}
+import api.models.errors.{ClaimIdFormatError, MtdError}
 import cats.data.Validated
 import cats.data.Validated.{Invalid, Valid}
 import v6.lossClaims.common.models.ClaimId

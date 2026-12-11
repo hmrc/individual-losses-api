@@ -16,8 +16,8 @@
 
 package v6.lossClaims.common.resolvers
 
-import api.utils.UnitSpec
 import api.models.errors.TypeOfClaimFormatError
+import api.utils.UnitSpec
 import cats.data.Validated.{Invalid, Valid}
 import v6.lossClaims.common.models.TypeOfClaim
 
