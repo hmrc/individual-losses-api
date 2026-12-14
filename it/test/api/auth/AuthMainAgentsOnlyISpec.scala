@@ -77,6 +77,7 @@ abstract class AuthMainAgentsOnlyISpec extends IntegrationBaseSpec {
 
         val response: WSResponse = sendMtdRequest(request())
         response.status shouldBe expectedMtdSuccessStatus
+        response.header("X-CorrelationId").nonEmpty shouldBe true
       }
     }
 
@@ -94,6 +95,7 @@ abstract class AuthMainAgentsOnlyISpec extends IntegrationBaseSpec {
         val response: WSResponse = sendMtdRequest(request())
 
         response.status shouldBe FORBIDDEN
+        response.header("X-CorrelationId").exists(_.nonEmpty) shouldBe true
         response.body should include(ClientOrAgentNotAuthorisedError.message)
       }
     }
@@ -112,6 +114,7 @@ abstract class AuthMainAgentsOnlyISpec extends IntegrationBaseSpec {
 
         val response: WSResponse = sendMtdRequest(request())
         response.status shouldBe FORBIDDEN
+        response.header("X-CorrelationId").exists(_.nonEmpty) shouldBe true
       }
     }
 
@@ -126,6 +129,7 @@ abstract class AuthMainAgentsOnlyISpec extends IntegrationBaseSpec {
 
         val response: WSResponse = sendMtdRequest(request())
         response.status shouldBe FORBIDDEN
+        response.header("X-CorrelationId").exists(_.nonEmpty) shouldBe true
         response.body should include(ClientOrAgentNotAuthorisedError.message)
       }
     }
@@ -140,6 +144,7 @@ abstract class AuthMainAgentsOnlyISpec extends IntegrationBaseSpec {
 
         val response: WSResponse = sendMtdRequest(request())
         response.status shouldBe INTERNAL_SERVER_ERROR
+        response.header("X-CorrelationId").exists(_.nonEmpty) shouldBe true
         response.body should include(InternalError.message)
       }
     }
@@ -154,6 +159,7 @@ abstract class AuthMainAgentsOnlyISpec extends IntegrationBaseSpec {
 
         val response: WSResponse = sendMtdRequest(request())
         response.status shouldBe FORBIDDEN
+        response.header("X-CorrelationId").exists(_.nonEmpty) shouldBe true
         response.body should include(ClientOrAgentNotAuthorisedError.message)
       }
     }

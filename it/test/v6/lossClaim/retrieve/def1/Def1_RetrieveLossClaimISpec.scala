@@ -122,6 +122,7 @@ class Def1_RetrieveLossClaimISpec extends IntegrationBaseSpec {
           response.status shouldBe expectedStatus
           response.json shouldBe Json.toJson(expectedBody)
           response.header("Content-Type") shouldBe Some("application/json")
+          response.header("X-CorrelationId").nonEmpty shouldBe true
         }
       }
 

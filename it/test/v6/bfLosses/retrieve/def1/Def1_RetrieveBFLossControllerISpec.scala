@@ -124,6 +124,7 @@ class Def1_RetrieveBFLossControllerISpec extends IntegrationBaseSpec {
           response.json shouldBe Json.toJson(expectedBody)
           response.status shouldBe expectedStatus
           response.header("Content-Type") shouldBe Some("application/json")
+          response.header("X-CorrelationId").nonEmpty shouldBe true
         }
       }
 

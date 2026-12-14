@@ -172,6 +172,7 @@ class CreateAmendLossesAndClaimsControllerISpec extends IntegrationBaseSpec with
             response.status shouldBe expectedStatus
             response.json shouldBe expectedErrors.fold(Json.toJson(expectedError))(errorWrapper => Json.toJson(errorWrapper))
             response.header("Content-Type") shouldBe Some("application/json")
+            response.header("X-CorrelationId").nonEmpty shouldBe true
           }
         }
 

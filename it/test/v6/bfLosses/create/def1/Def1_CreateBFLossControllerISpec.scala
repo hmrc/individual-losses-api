@@ -115,6 +115,7 @@ class Def1_CreateBFLossControllerISpec extends IntegrationBaseSpec with JsonErro
             response.json shouldBe Json.toJson(expectedBody)
             response.status shouldBe BAD_REQUEST
             response.header("Content-Type") shouldBe Some("application/json")
+            response.header("X-CorrelationId").nonEmpty shouldBe true
           }
         }
 

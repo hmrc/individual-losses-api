@@ -88,6 +88,7 @@ class Def1_AmendLossClaimsOrderISpec extends IntegrationBaseSpec {
           response.status shouldBe expectedStatus
           response.json shouldBe expectedError.asJson
           response.header("Content-Type") shouldBe Some("application/json")
+          response.header("X-CorrelationId").nonEmpty shouldBe true
         }
       }
 

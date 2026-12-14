@@ -32,7 +32,7 @@ class ListLossClaimsController @Inject() (
     service: ListLossClaimsService,
     validatorFactory: ListLossClaimsValidatorFactory,
     cc: ControllerComponents,
-    idGenerator: IdGenerator
+    val idGenerator: IdGenerator
 )(implicit ec: ExecutionContext, appConfig: AppConfig)
     extends AuthorisedController(cc) {
 

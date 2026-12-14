@@ -167,6 +167,7 @@ class Def1_AmendLossClaimTypeISpec extends IntegrationBaseSpec {
           response.json shouldBe Json.toJson(expectedBody)
           response.status shouldBe expectedStatus
           response.header("Content-Type") shouldBe Some("application/json")
+          response.header("X-CorrelationId").nonEmpty shouldBe true
         }
       }
 

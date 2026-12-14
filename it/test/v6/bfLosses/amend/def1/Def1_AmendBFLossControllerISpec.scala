@@ -145,6 +145,7 @@ class Def1_AmendBFLossControllerISpec extends IntegrationBaseSpec {
             val response: WSResponse = await(request().post(requestBody))
             response.status shouldBe expectedStatus
             response.json shouldBe Json.toJson(expectedBody)
+            response.header("X-CorrelationId").nonEmpty shouldBe true
           }
         }
 
@@ -175,6 +176,7 @@ class Def1_AmendBFLossControllerISpec extends IntegrationBaseSpec {
             val response: WSResponse = await(request().post(requestJson))
             response.status shouldBe expectedStatus
             response.json shouldBe Json.toJson(expectedBody)
+            response.header("X-CorrelationId").nonEmpty shouldBe true
           }
         }
 

@@ -31,7 +31,7 @@ class RetrieveBFLossController @Inject() (val authService: EnrolmentsAuthService
                                           service: RetrieveBFLossService,
                                           validatorFactory: RetrieveBFLossValidatorFactory,
                                           cc: ControllerComponents,
-                                          idGenerator: IdGenerator)(implicit ec: ExecutionContext, appConfig: AppConfig)
+                                          val idGenerator: IdGenerator)(implicit ec: ExecutionContext, appConfig: AppConfig)
     extends AuthorisedController(cc) {
 
   override val endpointName: String = "retrieve-bf-loss"

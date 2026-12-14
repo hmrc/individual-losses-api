@@ -35,7 +35,7 @@ class CreateLossClaimController @Inject() (
     validatorFactory: CreateLossClaimValidatorFactory,
     auditService: AuditService,
     cc: ControllerComponents,
-    idGenerator: IdGenerator
+    val idGenerator: IdGenerator
 )(implicit ec: ExecutionContext, appConfig: AppConfig)
     extends AuthorisedController(cc) {
 
