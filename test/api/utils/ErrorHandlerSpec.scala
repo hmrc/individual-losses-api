@@ -16,10 +16,10 @@
 
 package api.utils
 
+import api.controllers.RequestContext.CorrelationIdKey
 import api.models.errors.*
 import org.scalatestplus.play.guice.GuiceOneAppPerSuite
 import play.api.Configuration
-import play.api.http.Status
 import play.api.libs.json.Json
 import play.api.mvc.{AnyContent, RequestHeader, Result}
 import play.api.test.FakeRequest
@@ -36,15 +36,15 @@ import scala.concurrent.ExecutionContext.Implicits.global
 import scala.concurrent.{ExecutionContext, Future}
 import scala.util.control.NoStackTrace
 
-class ErrorHandlerSpec extends UnitSpec with GuiceOneAppPerSuite {
+class ErrorHandlerSpec extends UnitSpec with GuiceOneAppPerSuite with MockIdGenerator {
 
   "onClientError" should {
     "return 404 with error body" when {
       "URI not found" in new Test {
+        val result: Future[Result] = handler.onClientError(requestHeader, NOT_FOUND, "test")
 
-        val result: Future[Result] = handler.onClientError(requestHeader, Status.NOT_FOUND, "test")
-        status(result) shouldBe Status.NOT_FOUND
-
+        status(result) shouldBe NOT_FOUND
+        header("X-CorrelationId", result) shouldBe Some(correlationId)
         contentAsJson(result) shouldBe NotFoundError.asJson
       }
     }
@@ -52,8 +52,9 @@ class ErrorHandlerSpec extends UnitSpec with GuiceOneAppPerSuite {
     "return 400 with error body" when {
       "JsValidationException thrown and header is supplied" in new Test {
         val result: Future[Result] = handler.onClientError(requestHeader, BAD_REQUEST, "test")
-        status(result) shouldBe BAD_REQUEST
 
+        status(result) shouldBe BAD_REQUEST
+        header("X-CorrelationId", result) shouldBe Some(correlationId)
         contentAsJson(result) shouldBe BadRequestError.asJson
       }
     }
@@ -61,8 +62,9 @@ class ErrorHandlerSpec extends UnitSpec with GuiceOneAppPerSuite {
     "return 401 with error body" when {
       "unauthorised and header is supplied" in new Test {
         val result: Future[Result] = handler.onClientError(requestHeader, UNAUTHORIZED, "test")
-        status(result) shouldBe UNAUTHORIZED
 
+        status(result) shouldBe UNAUTHORIZED
+        header("X-CorrelationId", result) shouldBe Some(correlationId)
         contentAsJson(result) shouldBe ClientOrAgentNotAuthorisedError.asJson
       }
     }
@@ -70,8 +72,9 @@ class ErrorHandlerSpec extends UnitSpec with GuiceOneAppPerSuite {
     "return 415 with error body" when {
       "unsupported body and header is supplied" in new Test {
         val result: Future[Result] = handler.onClientError(requestHeader, UNSUPPORTED_MEDIA_TYPE, "test")
-        status(result) shouldBe UNSUPPORTED_MEDIA_TYPE
 
+        status(result) shouldBe UNSUPPORTED_MEDIA_TYPE
+        header("X-CorrelationId", result) shouldBe Some(correlationId)
         contentAsJson(result) shouldBe InvalidBodyTypeError.asJson
       }
     }
@@ -79,8 +82,9 @@ class ErrorHandlerSpec extends UnitSpec with GuiceOneAppPerSuite {
     "return 405 with error body" when {
       "invalid method type" in new Test {
         val result: Future[Result] = handler.onClientError(requestHeader, METHOD_NOT_ALLOWED, "test")
-        status(result) shouldBe METHOD_NOT_ALLOWED
 
+        status(result) shouldBe METHOD_NOT_ALLOWED
+        header("X-CorrelationId", result) shouldBe Some(correlationId)
         contentAsJson(result) shouldBe InvalidHttpMethodError.asJson
       }
     }
@@ -90,15 +94,27 @@ class ErrorHandlerSpec extends UnitSpec with GuiceOneAppPerSuite {
         val result: Future[Result] = handler.onClientError(requestHeader, statusCode = 499, "unmatched error")
 
         status(result) shouldBe BAD_REQUEST
+        header("X-CorrelationId", result) shouldBe Some(correlationId)
         contentAsJson(result) shouldBe Json.parse(
           """
-          |{
-          |  "code": "INVALID_REQUEST",
-          |  "message": "unmatched error"
-          |}
-          |""".stripMargin
+            |{
+            |  "code": "INVALID_REQUEST",
+            |  "message": "unmatched error"
+            |}
+            |""".stripMargin
         )
       }
+    }
+
+    "use the correlation ID from the request attribute when present" in new Test {
+      val attributeCorrelationId: String      = "request-attribute-correlation-id"
+      val requestWithAttribute: RequestHeader = requestHeader.addAttr(CorrelationIdKey, attributeCorrelationId)
+
+      val result: Future[Result] = handler.onClientError(requestWithAttribute, BAD_REQUEST, "test")
+
+      status(result) shouldBe BAD_REQUEST
+      header("X-CorrelationId", result) shouldBe Some(attributeCorrelationId)
+      contentAsJson(result) shouldBe BadRequestError.asJson
     }
   }
 
@@ -107,8 +123,9 @@ class ErrorHandlerSpec extends UnitSpec with GuiceOneAppPerSuite {
     "return 404 with error body" when {
       "NotFoundException thrown" in new Test {
         val result: Future[Result] = handler.onServerError(requestHeader, new NotFoundException("test") with NoStackTrace)
-        status(result) shouldBe NOT_FOUND
 
+        status(result) shouldBe NOT_FOUND
+        header("X-CorrelationId", result) shouldBe Some(correlationId)
         contentAsJson(result) shouldBe NotFoundError.asJson
       }
     }
@@ -116,8 +133,9 @@ class ErrorHandlerSpec extends UnitSpec with GuiceOneAppPerSuite {
     "return 401 with error body" when {
       "AuthorisationException thrown" in new Test {
         val result: Future[Result] = handler.onServerError(requestHeader, new InsufficientEnrolments("test") with NoStackTrace)
-        status(result) shouldBe UNAUTHORIZED
 
+        status(result) shouldBe UNAUTHORIZED
+        header("X-CorrelationId", result) shouldBe Some(correlationId)
         contentAsJson(result) shouldBe ClientOrAgentNotAuthorisedError.asJson
       }
     }
@@ -126,8 +144,9 @@ class ErrorHandlerSpec extends UnitSpec with GuiceOneAppPerSuite {
       "JsValidationException thrown" in new Test {
         val result: Future[Result] =
           handler.onServerError(requestHeader, new JsValidationException("test", "test", classOf[String], "errs") with NoStackTrace)
-        status(result) shouldBe BAD_REQUEST
 
+        status(result) shouldBe BAD_REQUEST
+        header("X-CorrelationId", result) shouldBe Some(correlationId)
         contentAsJson(result) shouldBe BadRequestError.asJson
       }
 
@@ -136,6 +155,7 @@ class ErrorHandlerSpec extends UnitSpec with GuiceOneAppPerSuite {
         val result: Future[Result]    = handler.onServerError(requestHeader, ex)
 
         status(result) shouldBe BAD_REQUEST
+        header("X-CorrelationId", result) shouldBe Some(correlationId)
         contentAsJson(result) shouldBe BadRequestError.asJson
       }
     }
@@ -143,8 +163,9 @@ class ErrorHandlerSpec extends UnitSpec with GuiceOneAppPerSuite {
     "return 500 with error body" when {
       "other exception thrown" in new Test {
         val result: Future[Result] = handler.onServerError(requestHeader, new Exception with NoStackTrace)
-        status(result) shouldBe INTERNAL_SERVER_ERROR
 
+        status(result) shouldBe INTERNAL_SERVER_ERROR
+        header("X-CorrelationId", result) shouldBe Some(correlationId)
         contentAsJson(result) shouldBe InternalError.asJson
       }
 
@@ -153,6 +174,7 @@ class ErrorHandlerSpec extends UnitSpec with GuiceOneAppPerSuite {
         val result: Future[Result]    = handler.onServerError(requestHeader, ex)
 
         status(result) shouldBe INTERNAL_SERVER_ERROR
+        header("X-CorrelationId", result) shouldBe Some(correlationId)
         contentAsJson(result) shouldBe InternalError.asJson
       }
     }
@@ -162,23 +184,39 @@ class ErrorHandlerSpec extends UnitSpec with GuiceOneAppPerSuite {
         val result: Future[Result] = handler.onServerError(requestHeader, new GatewayTimeoutException("test") with NoStackTrace)
 
         status(result) shouldBe GATEWAY_TIMEOUT
+        header("X-CorrelationId", result) shouldBe Some(correlationId)
         contentAsJson(result) shouldBe GatewayTimeoutError.asJson
       }
+
       Seq(499, GATEWAY_TIMEOUT).foreach { statusCode =>
         s"a $statusCode UpstreamErrorResponse is returned" in new Test {
           val errorResponse: UpstreamErrorResponse = UpstreamErrorResponse("request timeout", statusCode, statusCode, Map.empty)
           val result: Future[Result]               = handler.onServerError(requestHeader, errorResponse)
 
           status(result) shouldBe GATEWAY_TIMEOUT
+          header("X-CorrelationId", result) shouldBe Some(correlationId)
           contentAsJson(result) shouldBe GatewayTimeoutError.asJson
         }
       }
+    }
+
+    "use the correlation ID from the request attribute when present" in new Test {
+      val attributeCorrelationId: String      = "request-attribute-correlation-id"
+      val requestWithAttribute: RequestHeader = requestHeader.addAttr(CorrelationIdKey, attributeCorrelationId)
+
+      val result: Future[Result] = handler.onServerError(requestWithAttribute, new Exception with NoStackTrace)
+
+      status(result) shouldBe INTERNAL_SERVER_ERROR
+      header("X-CorrelationId", result) shouldBe Some(attributeCorrelationId)
+      contentAsJson(result) shouldBe InternalError.asJson
     }
   }
 
   def anyVersionHeader: (String, String) = ACCEPT -> "application/vnd.hmrc.1.0+json"
 
   private trait Test {
+
+    val correlationId: String                  = "test-correlation-id"
     val requestHeader: FakeRequest[AnyContent] = FakeRequest().withHeaders(anyVersionHeader)
 
     private val auditConnector: AuditConnector = mock[AuditConnector]
@@ -194,6 +232,8 @@ class ErrorHandlerSpec extends UnitSpec with GuiceOneAppPerSuite {
       detail = Map("test" -> "test"),
       generatedAt = Instant.now()
     )
+
+    MockedIdGenerator.generateCorrelationId.returns(correlationId).anyNumberOfTimes()
 
     (httpAuditEvent
       .dataEvent(_: String, _: String, _: RequestHeader, _: Map[String, String], _: TruncationLog)(_: HeaderCarrier))
@@ -212,7 +252,7 @@ class ErrorHandlerSpec extends UnitSpec with GuiceOneAppPerSuite {
       "bootstrap.errorHandler.suppress5xxErrorMessages" -> false
     )
 
-    val handler = new ErrorHandler(configuration, auditConnector, httpAuditEvent)
+    val handler = new ErrorHandler(configuration, auditConnector, httpAuditEvent, mockIdGenerator)
   }
 
 }

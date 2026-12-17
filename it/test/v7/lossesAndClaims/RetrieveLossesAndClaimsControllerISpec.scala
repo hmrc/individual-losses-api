@@ -65,6 +65,7 @@ class RetrieveLossesAndClaimsControllerISpec extends IntegrationBaseSpec {
             val response: WSResponse = await(request().get())
             response.status shouldBe expectedStatus
             response.json shouldBe Json.toJson(expectedBody)
+            response.header("X-CorrelationId").exists(_.nonEmpty) shouldBe true
             response.header("Content-Type") shouldBe Some("application/json")
           }
         }

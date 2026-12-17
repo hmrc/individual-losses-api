@@ -37,7 +37,7 @@ class CreateAmendLossesAndClaimsController @Inject() (val authService: Enrolment
                                                       validatorFactory: CreateAmendLossesAndClaimsValidationFactory,
                                                       auditService: AuditService,
                                                       cc: ControllerComponents,
-                                                      idGenerator: IdGenerator)(implicit ec: ExecutionContext, appConfig: AppConfig)
+                                                      val idGenerator: IdGenerator)(implicit ec: ExecutionContext, appConfig: AppConfig)
     extends AuthorisedController(cc) {
 
   override val endpointName: String = "create-or-amend-losses-and-claims"

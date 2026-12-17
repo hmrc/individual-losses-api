@@ -1,5 +1,5 @@
 /*
- * Copyright 2025 HM Revenue & Customs
+ * Copyright 2026 HM Revenue & Customs
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -47,6 +47,7 @@ class Def1_ListLossClaimsISpec extends IntegrationBaseSpec {
         response.json shouldBe responseJson
         response.status shouldBe Status.OK
         response.header("Content-Type") shouldBe Some("application/json")
+        response.header("X-CorrelationId").nonEmpty shouldBe true
       }
 
       "querying for a specific typeOfLoss" in new Test {
@@ -67,6 +68,7 @@ class Def1_ListLossClaimsISpec extends IntegrationBaseSpec {
         response.json shouldBe responseJson
         response.status shouldBe Status.OK
         response.header("Content-Type") shouldBe Some("application/json")
+        response.header("X-CorrelationId").nonEmpty shouldBe true
       }
 
       "querying for a specific businessId" in new Test {
@@ -90,6 +92,7 @@ class Def1_ListLossClaimsISpec extends IntegrationBaseSpec {
         response.json shouldBe responseJson
         response.status shouldBe Status.OK
         response.header("Content-Type") shouldBe Some("application/json")
+        response.header("X-CorrelationId").nonEmpty shouldBe true
       }
 
       "querying for specific typeOfClaim" in new Test {
@@ -111,6 +114,7 @@ class Def1_ListLossClaimsISpec extends IntegrationBaseSpec {
         response.json shouldBe responseJson
         response.status shouldBe Status.OK
         response.header("Content-Type") shouldBe Some("application/json")
+        response.header("X-CorrelationId").nonEmpty shouldBe true
       }
     }
 
@@ -124,6 +128,7 @@ class Def1_ListLossClaimsISpec extends IntegrationBaseSpec {
         response.json shouldBe NotFoundError.asJson
         response.status shouldBe Status.NOT_FOUND
         response.header("Content-Type") shouldBe Some("application/json")
+        response.header("X-CorrelationId").nonEmpty shouldBe true
       }
 
       "the request is made without a tax year path parameter" in new Test {
@@ -133,6 +138,7 @@ class Def1_ListLossClaimsISpec extends IntegrationBaseSpec {
         response.json shouldBe NotFoundError.asJson
         response.status shouldBe Status.NOT_FOUND
         response.header("Content-Type") shouldBe Some("application/json")
+        response.header("X-CorrelationId").nonEmpty shouldBe true
       }
     }
 
@@ -145,6 +151,7 @@ class Def1_ListLossClaimsISpec extends IntegrationBaseSpec {
         val response: WSResponse = await(request().get())
         response.status shouldBe Status.INTERNAL_SERVER_ERROR
         response.header("Content-Type") shouldBe Some("application/json")
+        response.header("X-CorrelationId").nonEmpty shouldBe true
       }
     }
 
@@ -159,6 +166,7 @@ class Def1_ListLossClaimsISpec extends IntegrationBaseSpec {
           response.status shouldBe expectedStatus
           response.json shouldBe Json.toJson(expectedBody)
           response.header("Content-Type") shouldBe Some("application/json")
+          response.header("X-CorrelationId").nonEmpty shouldBe true
         }
       }
 
@@ -198,6 +206,7 @@ class Def1_ListLossClaimsISpec extends IntegrationBaseSpec {
           response.status shouldBe expectedStatus
           response.json shouldBe Json.toJson(expectedBody)
           response.header("Content-Type") shouldBe Some("application/json")
+          response.header("X-CorrelationId").nonEmpty shouldBe true
         }
       }
 

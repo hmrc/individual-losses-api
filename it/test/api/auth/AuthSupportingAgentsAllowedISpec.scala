@@ -75,6 +75,7 @@ abstract class AuthSupportingAgentsAllowedISpec extends IntegrationBaseSpec {
 
         val response: WSResponse = sendMtdRequest(request)
         response.status shouldBe expectedMtdSuccessStatus
+        response.header("X-CorrelationId").nonEmpty shouldBe true
       }
     }
 
@@ -95,6 +96,7 @@ abstract class AuthSupportingAgentsAllowedISpec extends IntegrationBaseSpec {
 
         val response: WSResponse = sendMtdRequest(request)
         response.status shouldBe expectedMtdSuccessStatus
+        response.header("X-CorrelationId").nonEmpty shouldBe true
       }
     }
   }
